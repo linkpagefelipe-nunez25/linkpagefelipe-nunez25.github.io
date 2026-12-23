@@ -16,7 +16,9 @@
   link.addEventListener("pointerleave",function(){antes=null});
   link.addEventListener("keydown",function(e){if(e.key==="Enter"&&!link.hasAttribute("href")){e.preventDefault();mostrar()}});
   var p=document.getElementById("texto");
-  if(p)p.textContent=p.textContent.replace("\nREGRAS","- E-mail escondido, que aparece quando a pessoa passa o dedo por cima\n\nREGRAS");
+  if(p)p.textContent=p.textContent
+    .replace("- E-mail montado por script para dificultar spam","- E-mail escondido, que aparece quando a pessoa passa o dedo por cima (avise que isso não impede robôs que leem o código)")
+    .replace("publicar no GitHub Pages","publicar no GitHub Pages, com um nome de usuário que não revele meu e-mail");
 })();
 ;document.querySelectorAll('a[href*="github.com/lipenunezmarinho/"]').forEach(function (a) {
   a.href = a.href.replace('/lipenunezmarinho/', '/linkpagefelipe-nunez25/');
