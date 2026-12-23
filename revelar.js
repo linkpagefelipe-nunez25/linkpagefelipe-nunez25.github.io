@@ -18,3 +18,6 @@
   var p=document.getElementById("texto");
   if(p)p.textContent=p.textContent.replace("\nREGRAS","- E-mail escondido, que aparece quando a pessoa passa o dedo por cima\n\nREGRAS");
 })();
+;document.querySelectorAll('a[href*="github.com/lipenunezmarinho/"]').forEach(function (a) {
+  a.href = a.href.replace('/lipenunezmarinho/', '/linkpagefelipe-nunez25/');
+});
