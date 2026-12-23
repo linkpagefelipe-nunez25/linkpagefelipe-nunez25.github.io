@@ -9,7 +9,6 @@
 <style>
 :root{--mar:#10131c;--areia:#f4ede1;--sol:#ff8a4c;--linha:rgba(244,237,225,.18)}
 *{box-sizing:border-box;margin:0;padding:0}
-<script src="revelar.js"></script>
 body{min-height:100vh;background:var(--mar);color:var(--areia);font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
 main{position:relative;width:100%;max-width:440px;padding:0 22px 36px;display:flex;flex-direction:column}
 .topo{position:relative;height:270px}
@@ -56,7 +55,7 @@ svg.band{width:26px;height:18px;opacity:.65;stroke:none;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<script src="revelar.js"></script><body>
+<body>
 <main>
   <div class="bandeiras"><svg class="band" viewBox="0 0 40 28" role="img" aria-label="Bandeira do Brasil"><path fill="#009c3b" d="M0 0h40v28H0z"/><path fill="#ffdf00" d="M20 3 37 14 20 25 3 14z"/><circle cx="20" cy="14" r="6.6" fill="#002776"/><path d="M13.6 12.6q7-1.6 12.8 3" style="stroke:#fff;stroke-width:1.2;fill:none"/></svg><svg class="band" viewBox="0 0 40 28" role="img" aria-label="Bandeira da Bahia"><path fill="#fff" d="M0 0h40v28H0z"/><path fill="#d8202a" d="M0 7h40v7H0zM0 21h40v7H0z"/><path fill="#0a3a8c" d="M0 0h16v14H0z"/><path fill="#fff" d="M8 3 13 11H3z"/></svg></div>
   <div class="topo">
@@ -147,3 +146,5 @@ document.getElementById("copiar").addEventListener("click",function(){
 </script>
 </body>
 </html>
+
+<script src="revelar.js"></script>
