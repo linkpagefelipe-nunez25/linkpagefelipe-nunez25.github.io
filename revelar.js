@@ -23,3 +23,10 @@
 ;document.querySelectorAll('a[href*="github.com/lipenunezmarinho/"]').forEach(function (a) {
   a.href = a.href.replace('/lipenunezmarinho/', '/linkpagefelipe-nunez25/');
 });
+;document.querySelectorAll('a[href*="google.com/maps"]').forEach(function (a) {
+  var s = document.createElement('span');
+  s.className = a.className;
+  s.textContent = a.textContent.trim();
+  s.style.cssText = 'text-decoration:none;border:0;cursor:default';
+  a.replaceWith(s);
+});
