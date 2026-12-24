@@ -45,7 +45,8 @@ def baixar(url, chave=None, tentativas=3):
             return dados
         except Exception as e:
             erro = e
-            time.sleep(3 * (n + 1))
+            if n < tentativas - 1:
+                time.sleep(5 if n == 0 else 25)  # o YouTube costuma pedir 30 segundos
     raise erro
 
 
@@ -143,7 +144,8 @@ def main():
 
     novos = buscar()
     if not novos:
-        if conferido is None or agora - conferido >= ATRASO:
+        # alerta cerca de uma vez por dia, para não encher o e-mail a cada meia hora
+        if conferido is None or (agora - conferido >= ATRASO and (agora - conferido) % timedelta(days=1) < timedelta(hours=1)):
             aviso("error", "O YouTube não responde há dias. A página vai passar a mostrar o player do YouTube.")
             sys.exit(1)
         aviso("warning", "O YouTube não respondeu desta vez; fica o que já estava.")
