@@ -2,30 +2,42 @@ name: Aqueles Caras, último vídeo
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}  # nada por padrão: o job pede só o que precisa
+
+concurrency:
+  group: aquelescaras-video  # nunca duas execuções gravando ao mesmo tempo
+  cancel-in-progress: false
 
 jobs:
   video:
-    runs-on: ubuntu-latest
+    name: Atualizar o último vídeo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write  # só para gravar o video.json
     env:
       ARQUIVO: aquelescaras/video.json
     steps:
-      - uses: actions/checkout@v7
+      # travado no código exato da v7.0.1, para ninguém trocar o conteúdo por baixo
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false  # a chave de escrita não fica no disco
       - run: python3 .github/scripts/aquelescaras_video.py
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - name: Guardar se mudou
+        env:
+          TOKEN: ${{ github.token }}
         run: |
           if ! git diff --quiet -- "$ARQUIVO"; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Atualiza o último vídeo do Aqueles Caras" "$ARQUIVO"
-            git pull --rebase
-            git push
+            destino="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git pull --rebase "$destino" "$GITHUB_REF_NAME"
+            git push "$destino" "HEAD:$GITHUB_REF_NAME"
           fi
