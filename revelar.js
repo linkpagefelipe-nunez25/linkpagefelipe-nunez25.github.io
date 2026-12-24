@@ -33,14 +33,14 @@
 
 ;(function(){
   var css=document.createElement('style');
-  css.textContent='.saud{text-align:center;font-size:.95rem;opacity:.75;margin:14px 0 -6px}'
+  css.textContent='.saud{text-align:center;font-size:.95rem;opacity:.75;margin:0 0 12px}'
    +'.comp{position:absolute;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:6px;height:40px;min-width:40px;justify-content:center;padding:0 11px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.8rem;cursor:pointer}';
   document.head.appendChild(css);
 
   var h1=document.querySelector('h1');
   if(h1){var h=new Date().getHours(),o=document.createElement('p');o.className='saud';
     o.textContent=(h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+' \ud83d\udc4b';
-    h1.parentNode.insertBefore(o,h1)}
+    var topo=h1.closest('main')||document.body;topo.insertBefore(o,topo.firstChild)}
 
   var mail=document.getElementById('mail');
   if(mail&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -83,7 +83,7 @@
 
   var p=document.getElementById('texto');
   if(p)p.textContent=p.textContent.replace('- Pedir aos buscadores',
-    '- Saudação (bom dia, boa tarde ou boa noite) conforme o horário de quem visita\n'
+    '- Saudação no topo da página (bom dia, boa tarde ou boa noite) conforme o horário de quem visita\n'
    +'- Rastro de cor bem leve quando a pessoa passa o dedo no e-mail\n'
    +'- Botão de compartilhar no canto superior (menu do celular; se não houver, copia o link)\n'
    +'- Pedir aos buscadores');
