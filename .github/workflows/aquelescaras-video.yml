@@ -17,27 +17,35 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write  # só para gravar o video.json
+      contents: write  # só para gravar o resultado
     env:
       ARQUIVO: aquelescaras/video.json
+      RAMO: dados  # o resultado fica num ramo à parte, sempre com um commit só
     steps:
       # travado no código exato da v7.0.1, para ninguém trocar o conteúdo por baixo
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false  # a chave de escrita não fica no disco
+      - name: Buscar o último resultado
+        run: |
+          if git ls-remote --exit-code --heads origin "$RAMO" > /dev/null; then
+            git fetch -q --depth 1 origin "$RAMO"
+            git show "FETCH_HEAD:$ARQUIVO" > "$RUNNER_TEMP/antes.json"
+            cp "$RUNNER_TEMP/antes.json" "$ARQUIVO"
+          else
+            [ $? -eq 2 ]  # 2 = o ramo ainda não existe; outro erro interrompe aqui
+          fi
       - run: python3 .github/scripts/aquelescaras_video.py
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-      - name: Guardar se mudou
+      - name: Publicar se mudou
         env:
           TOKEN: ${{ github.token }}
         run: |
-          if ! git diff --quiet -- "$ARQUIVO"; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Atualiza o último vídeo do Aqueles Caras" "$ARQUIVO"
-            destino="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-            git pull --rebase "$destino" "$GITHUB_REF_NAME"
-            git push "$destino" "HEAD:$GITHUB_REF_NAME"
-          fi
+          if cmp -s "$ARQUIVO" "$RUNNER_TEMP/antes.json"; then exit 0; fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/indice"
+          git update-index --add --cacheinfo "100644,$(git hash-object -w "$ARQUIVO"),$ARQUIVO"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$(git write-tree)" -m "Último vídeo")
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$commit:refs/heads/$RAMO"

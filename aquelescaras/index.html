@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9FLgPK3fQrBZOcB70A7pYT0onE3chMkSFa8HNlvm1KE='; style-src 'unsafe-inline'; font-src data:; img-src https://i.ytimg.com https://ugc.production.linktr.ee; connect-src 'self' https://raw.githubusercontent.com; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GsjcSOLZZHRxp/hEEO82isCivI0XBPGitC/6oX4ZRmc='; style-src 'unsafe-inline'; font-src data:; img-src https://i.ytimg.com https://ugc.production.linktr.ee; connect-src 'self' https://raw.githubusercontent.com; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -99,7 +99,7 @@
   footer { margin-top: 28px; text-align: center; font-size: 12px; color: var(--sub); }
 </style>
 </head>
-<body data-previa="true" data-dados="https://raw.githubusercontent.com/linkpagefelipe-nunez25/linkpagefelipe-nunez25.github.io/main/aquelescaras/video.json">
+<body data-previa="true" data-dados="https://raw.githubusercontent.com/linkpagefelipe-nunez25/linkpagefelipe-nunez25.github.io/dados/aquelescaras/video.json">
 <div class="capa">
   <p class="previa" id="previa">Prévia não oficial</p>
   <p class="agenda"><span>Vídeo novo</span> toda terça, às 20h</p>
@@ -287,14 +287,17 @@
     proxima();
   }
 
-  function mostrar([novo, ...outros]) {
+  function cartao(novo) {
     $("video").href = link(novo.id);
     $("titulo").textContent = novo.titulo;
     $("quando").textContent = ["Último vídeo", quando(novo.publicado)].filter(Boolean).join(", ");
     const capa = Object.assign(cria("img"), { id: "capa", alt: "" });
     $("video").querySelector(".tela").prepend(capa);
     miniatura(capa, novo.id, ["maxresdefault", "hqdefault"]);
-    for (const v of outros.slice(0, 3)) {
+  }
+
+  function anteriores(lista) {
+    for (const v of lista) {
       const item = cria("a", "item");
       const mini = cria("span", "mini");
       const img = cria("img");
@@ -305,10 +308,10 @@
       $("mais").append(item);
       miniatura(img, v.id, ["mqdefault", "hqdefault"]);
     }
-    $("sec-mais").hidden = !outros.length;
+    $("sec-mais").hidden = !lista.length;
   }
 
-  // Se o robô parar por mais de 8 dias, o player do YouTube mostra o vídeo mais novo
+  // O player do YouTube sempre abre no vídeo mais novo, mesmo sem o robô
   function player() {
     const quadro = cria("iframe");
     // o player fica isolado: não lê a página nem troca o endereço dela
@@ -329,12 +332,20 @@
     if (!videos.length) throw new Error("sem vídeos");
     return { conferido: d.conferido, videos };
   }
-  const parado = (d) => !(Date.now() - Date.parse(d.conferido) <= 8 * 864e5);
   const ler = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())).then(conferir);
+
+  // Cartão só se o robô conferiu o YouTube há menos de 3 horas. Senão entra o player,
+  // para nunca mostrar um vídeo antigo como se fosse o último.
+  const idade = (d) => Date.now() - Date.parse(d.conferido);
+  function montar(d, usarCartao = idade(d) <= 3 * 36e5) {
+    if (usarCartao) cartao(d.videos[0]);
+    else player();
+    if (!(idade(d) > 8 * 864e5)) anteriores(d.videos.slice(1, 4));
+  }
   ler(DADOS)
     .catch(() => ler("video.json"))
-    .then((d) => (parado(d) ? player() : mostrar(d.videos)))
-    .catch(() => (location.protocol === "https:" && parado(SEMENTE) ? player() : mostrar(conferir(SEMENTE).videos)));
+    .then((d) => montar(d))
+    .catch(() => montar(conferir(SEMENTE), location.protocol === "https:" ? undefined : true));
 })();
 </script>
 </body>

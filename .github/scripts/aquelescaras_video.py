@@ -20,7 +20,6 @@ CANAL = "UCNvpIHxl9rKaSF9O1Ao5nsQ"   # @canalaquelescaras
 LONGOS = "UULF" + CANAL[2:]          # playlist só de vídeos longos (sem Shorts)
 ARQUIVO = os.environ.get("ARQUIVO", "video.json")
 QUANTOS = 4                          # o último e mais três
-SINAL_DE_VIDA = timedelta(days=5)    # a página desconfia do robô depois de 8
 ATRASO = timedelta(days=6)           # sem resposta por tanto tempo, a execução falha
 LIMITE = 2_000_000                   # nenhuma resposta esperada chega perto disso
 ID_VIDEO = re.compile(r"[A-Za-z0-9_-]{11}")
@@ -155,16 +154,13 @@ def main():
         return [(v.get("id"), v.get("titulo")) for v in videos if isinstance(v, dict)]
 
     anteriores = atual.get("videos") if isinstance(atual.get("videos"), list) else []
-    ultimo = f"{novos[0]['titulo']} ({novos[0]['id']})"
-    # sem vídeo novo, ainda grava de vez em quando para a página saber que o robô está vivo
-    if resumo(novos) == resumo(anteriores) and conferido and agora - conferido < SINAL_DE_VIDA:
-        aviso("notice", f"Nada mudou. Último vídeo: {ultimo}")
-        return
-
+    mudou = resumo(novos) != resumo(anteriores)
+    # toda conferência que dá certo é gravada: é pela hora dela que a página decide o que mostrar
     with open(ARQUIVO, "w", encoding="utf-8") as f:
         json.dump({"conferido": agora.strftime("%Y-%m-%dT%H:%M:%SZ"), "videos": novos}, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    aviso("notice", f"Atualizado. Último vídeo: {ultimo}")
+    situacao = "Atualizado" if mudou else "Conferido, nada mudou"
+    aviso("notice", f"{situacao}. Último vídeo: {novos[0]['titulo']} ({novos[0]['id']})")
 
 
 if __name__ == "__main__":
